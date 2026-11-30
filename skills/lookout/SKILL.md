@@ -43,10 +43,11 @@ The helper is `node {baseDir}/scripts/lookout.mjs` (absolute path beside this fi
    5. *Record.* `node {baseDir}/scripts/lookout.mjs observe --item <id> --value <value> --intent <INTENT> --miner <id> --receipt <receipt_hash> --cost <cost_usd>`. Use the plain value only: a number for supply, gas or CVSS, `true`/`false` for a sanctions match.
    6. If the helper prints **SIGNIFICANT** or **CONFIRM REQUIRED**, ask a *different* ranked miner the same question (`telegraph_ask_miner`), check that answer the same way, then `confirm --item <id> --value <v> --miner <id> --receipt <hash> --cost <c>`. Sanctions screens always need this: a wrong "no match" is the most expensive mistake a treasury desk can make.
    7. If the helper prints **NEEDS MANUAL REVIEW**, notify it (step 4) with both answers. Never report that counterparty as clear.
+   8. If the helper prints **CONTROL FAILED**, a check with a known answer came back wrong, so that kind of check is unreliable this run. Notify it (step 4) at high priority: say which control failed, which miner and receipt, and that every result on that intent this run needs manual review. Do not call any counterparty clear on that intent in this run's summary.
 4. **Notify.** For items the helper reported as **CONFIRMED** and material, and for every **NEEDS MANUAL REVIEW**:
    `node {baseDir}/scripts/lookout.mjs notify --title "Lookout: <item label>" --message "<what changed, from what to what, both miners, both receipts, why it matters for the desk, what to do next>" --priority high`
    If a significant change was **not** confirmed (disagreement, or no second miner), do not notify it as fact. Mention it in the run summary as unconfirmed.
-5. **Finish.** `node {baseDir}/scripts/lookout.mjs finish --summary "<one line: what was checked, what changed, what was notified, spend>"`.
+5. **Finish.** `node {baseDir}/scripts/lookout.mjs finish --summary "<one line: what was checked, what changed, what was notified>"`. Do not write dollar signs in shell arguments (the shell expands them); the helper adds the spend itself.
 
 ## What a good run looks like
 

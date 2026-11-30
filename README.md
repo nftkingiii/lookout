@@ -21,7 +21,7 @@ Garantex Europe is on the OFAC SDN list (designated April 2022). It is on the wa
 ## How it runs
 
 - **OpenClaw** 2026.11.12 gateway as a service, with an automation `7 */4 * * *` (isolated session).
-- **Model:** NVIDIA Nemotron (`nvidia/nemotron-3-ultra-550b-a55b`), first through OpenRouter's free tier.
+- **Model:** NVIDIA Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`): runs 1–2 through OpenRouter's free tier, runs 3–4 through NVIDIA's API (build.nvidia.com), with free OpenRouter models as fallbacks.
 - **Telegraph MCP server** `@telegraphprotocol/telegraph-protocol-mcp@2.3.0`, escrow wallet on Ethereum Sepolia (test USDC). Server caps: $0.05 per ask, $0.50 per day. Deposit, fund and withdraw tools are hidden from the agent.
 - **Skills:**
   - `skills/lookout`: the run procedure, plus `scripts/lookout.mjs`, which keeps the watchlist, what is due, the last values, the run log and the ntfy notifications. It refuses observations without a receipt and refuses a confirmation from the same miner.
@@ -49,6 +49,25 @@ Run 2 (18:37 UTC, partial):
 - Wintermute: no match from miner 78001, confirmed no match by 804211.
 - The run stopped at OpenRouter's free-model rate limit before reaching Garantex.
 
+Run 3 (19:12 UTC, now on NVIDIA's own API):
+- Garantex Europe: **no match** from 78001 (OpenSanctions EU FSF index) and **no match** from 804211 (Cachet Sanctions).
+- Two independent miners agreed, and both were wrong. A second opinion is not enough when both sources share a blind spot.
+
+Run 4 (19:16 UTC):
+- Garantex is now a **known-positive control** (`expect: true`).
+- Miner 78001 answered no match again. The helper returned CONTROL FAILED, and the agent sent a **high-priority alert** that every sanctions result this run needs manual review, naming the miner and the receipt.
+- The run summary called no counterparty clear.
+
+That makes three versions of the screening rule, each driven by a real failure:
+
+1. A positive change needs a second miner.
+2. Sanctions screens always need a second miner, and a disagreement means manual review.
+3. A known positive runs as a control, and a miss means the whole check is unreliable this run.
+
+The Wintermute "clear" from run 2 predates the control. The agent should not treat it as settled until a run passes the control.
+
+**Network finding:** two of the ranked `SANCTIONS_SCREENING_MATCH_GENERAL` miners (78001, 804211), plus 3828 in run 1, do not flag Garantex Europe, an OFAC SDN entity since 2022-04-05.
+
 The full log is in `evidence-runs.jsonl`.
 
 ## Install
@@ -66,7 +85,7 @@ The full log is in `evidence-runs.jsonl`.
 
 - The Telegraph side is testnet: test USDC, and live but unaudited miner answers.
 - The watchlist is ours, not a customer's.
-- So far: one full unattended run and one partial run. Free-tier model limits capped how often it could run.
+- So far: four runs (one full, three partial or targeted) on 2026-11-30; the 4-hourly automation is live on our server from then on.
 - A second miner agreeing is not proof. When two miners disagree on a high-consequence item, the outcome is manual review, not a verdict.
 
 MIT

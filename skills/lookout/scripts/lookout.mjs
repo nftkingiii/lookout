@@ -100,6 +100,19 @@ switch (cmd) {
     state.run.spent += cost;
     state.run.asks += 1;
     const prev = state.items[it.id]?.value;
+    if (cmd === "observe" && it.expect !== undefined && String(value).toLowerCase() !== String(it.expect).toLowerCase()) {
+      // A control item has a known answer. Missing it means this kind of check cannot be trusted this run.
+      state.items[it.id] = { value, checkedAt: now(), miner: opt("miner"), intent: opt("intent"), receipt, previous: prev ?? null, pending: null, controlFailed: true };
+      state.run.controlFailed = [...(state.run.controlFailed ?? []), it.id];
+      log({ kind: "observe", item: it.id, value, expected: it.expect, controlFailed: true, miner: opt("miner"), intent: opt("intent"), receipt, cost });
+      save();
+      console.log(
+        `CONTROL FAILED: ${it.label} is a known ${it.expect} (${it.expectWhy ?? "control"}), miner ${opt("miner")} answered ${value}. ` +
+          `Treat every ${opt("intent")} result from this run as unreliable: notify the user that it needs manual review, naming the miner and receipt. Do not report any counterparty as clear on this intent this run.`,
+      );
+      console.log(`run spend so far $${state.run.spent.toFixed(2)} of $${watch.runBudgetUsd}`);
+      break;
+    }
     if (cmd === "observe") {
       const why = significant(it, prev, value);
       state.items[it.id] = { value, checkedAt: now(), miner: opt("miner"), intent: opt("intent"), receipt, previous: prev ?? null, pending: why ? { why, value, miner: opt("miner"), receipt } : null };

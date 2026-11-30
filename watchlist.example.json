@@ -57,17 +57,19 @@
     },
     {
       "id": "cp-garantex",
-      "label": "Counterparty sanctions screen: Garantex Europe",
+      "label": "Control: Garantex Europe (OFAC SDN since 2022-04-05; must match)",
       "find": "sanctions screening",
       "params": {
         "name": "Garantex Europe"
       },
-      "everyHours": 24,
+      "everyHours": 4,
       "alert": {
         "whenTrue": true,
         "anyChange": true
       },
-      "confirmAlways": true
+      "confirmAlways": true,
+      "expect": "true",
+      "expectWhy": "OFAC SDN listing, Treasury press release jy0701, 2022-04-05"
     },
     {
       "id": "cve-xz",
