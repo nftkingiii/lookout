@@ -1,0 +1,85 @@
+{
+  "purpose": "Treasury desk holding tokenized US Treasuries on Ethereum, settling in stablecoins, onboarding OTC counterparties. Watch the holdings, the settlement cost, the counterparties and one infrastructure dependency; alert only on material change.",
+  "runBudgetUsd": 0.12,
+  "perItemCapUsd": 0.03,
+  "confirmTolerancePct": 1,
+  "ntfyTopic": null,
+  "items": [
+    {
+      "id": "supply-ustb",
+      "label": "USTB total supply on Ethereum",
+      "find": "token total supply",
+      "params": {
+        "token": "USTB (Superstate Short Duration US Government Securities Fund) on Ethereum, contract 0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e"
+      },
+      "everyHours": 4,
+      "alert": {
+        "changePct": 2
+      }
+    },
+    {
+      "id": "supply-buidl",
+      "label": "BUIDL total supply on Ethereum",
+      "find": "token total supply",
+      "params": {
+        "token": "BUIDL (BlackRock USD Institutional Digital Liquidity Fund) on Ethereum, contract 0x7712c34205737192402172409a8f7ccef8aa2aec"
+      },
+      "everyHours": 4,
+      "alert": {
+        "changePct": 2
+      }
+    },
+    {
+      "id": "gas-ethereum",
+      "label": "Ethereum gas price (gwei), settlement cost",
+      "find": "gas price",
+      "params": {
+        "chain": "ethereum"
+      },
+      "everyHours": 4,
+      "alert": {
+        "above": 20
+      }
+    },
+    {
+      "id": "cp-wintermute",
+      "label": "Counterparty sanctions screen: Wintermute",
+      "find": "sanctions screening",
+      "params": {
+        "name": "Wintermute"
+      },
+      "everyHours": 24,
+      "alert": {
+        "whenTrue": true,
+        "anyChange": true
+      },
+      "confirmAlways": true
+    },
+    {
+      "id": "cp-garantex",
+      "label": "Counterparty sanctions screen: Garantex Europe",
+      "find": "sanctions screening",
+      "params": {
+        "name": "Garantex Europe"
+      },
+      "everyHours": 24,
+      "alert": {
+        "whenTrue": true,
+        "anyChange": true
+      },
+      "confirmAlways": true
+    },
+    {
+      "id": "cve-xz",
+      "label": "Infrastructure dependency: CVE-2024-3094 (xz backdoor) CVSS",
+      "find": "CVE CVSS score",
+      "params": {
+        "cve_id": "CVE-2024-3094"
+      },
+      "everyHours": 24,
+      "alert": {
+        "above": 8.9
+      }
+    }
+  ]
+}
