@@ -1,5 +1,7 @@
 # Lookout
 
+Walkthrough video: https://youtu.be/vvJqDC42BoY
+
 A continuous monitoring agent for a treasury desk. It runs inside OpenClaw on a schedule and decides what is due. It discovers the right Telegraph intents itself, buys the answers from independently ranked miners within a budget, and checks every answer. A significant change must be confirmed by a second miner before anyone is told. It notifies the desk only when something material and confirmed has happened, or when two sources disagree on something that must not be guessed.
 
 Telegraph commercial use case #21: Continuous Autonomous Intelligence (OpenClaw & Hermes).
