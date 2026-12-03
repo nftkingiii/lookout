@@ -1,6 +1,6 @@
 {
-  "purpose": "Treasury desk holding tokenized US Treasuries on Ethereum, settling in stablecoins, onboarding OTC counterparties. Watch the holdings, the settlement cost, the counterparties and one infrastructure dependency; alert only on material change.",
-  "runBudgetUsd": 0.12,
+  "purpose": "Treasury desk holding tokenized US Treasuries on Ethereum, settling in stablecoins (USDC, USDT) and onboarding OTC counterparties. Watch the holdings, the stablecoins' supply, peg and reserves, the settlement cost, the counterparties and one infrastructure dependency; alert only on material change.",
+  "runBudgetUsd": 0.25,
   "perItemCapUsd": 0.03,
   "confirmTolerancePct": 1,
   "ntfyTopic": null,
@@ -81,6 +81,68 @@
       "everyHours": 24,
       "alert": {
         "above": 8.9
+      }
+    },
+    {
+      "id": "supply-usdc-eth",
+      "label": "USDC total supply on Ethereum",
+      "find": "token total supply",
+      "params": {
+        "token": "USDC on Ethereum, contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      },
+      "everyHours": 4,
+      "alert": {
+        "changePct": 3
+      }
+    },
+    {
+      "id": "supply-usdt-eth",
+      "label": "USDT total supply on Ethereum",
+      "find": "token total supply",
+      "params": {
+        "token": "USDT on Ethereum, contract 0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      },
+      "everyHours": 4,
+      "alert": {
+        "changePct": 3
+      }
+    },
+    {
+      "id": "peg-usdc",
+      "label": "USDC peg (price in USD)",
+      "find": "crypto price usd",
+      "params": {
+        "symbol": "USDC"
+      },
+      "everyHours": 4,
+      "alert": {
+        "below": 0.995,
+        "above": 1.005
+      }
+    },
+    {
+      "id": "peg-usdt",
+      "label": "USDT peg (price in USD)",
+      "find": "crypto price usd",
+      "params": {
+        "symbol": "USDT"
+      },
+      "everyHours": 4,
+      "alert": {
+        "below": 0.995,
+        "above": 1.005
+      }
+    },
+    {
+      "id": "reserve-usdc",
+      "label": "USDC attested reserves",
+      "find": "asset reserve attestation",
+      "params": {
+        "asset": "USDC"
+      },
+      "everyHours": 24,
+      "alert": {
+        "changePct": 5
       }
     }
   ]

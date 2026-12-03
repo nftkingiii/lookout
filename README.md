@@ -84,6 +84,27 @@ One rough edge: in the 00:07 run, the agent recorded an unusable gas answer (min
 
 The full log, with every receipt, is in `evidence-runs.jsonl`.
 
+## Stablecoin treasury watch (use case #51), added 2026-12-03
+
+The watchlist now covers the stablecoins the desk settles in:
+- USDC and USDT total supply on Ethereum, alerting on a move of 3% or more;
+- the USDC and USDT peg, alerting below 0.995 or above 1.005;
+- USDC attested reserves, alerting on a move of 5% or more.
+
+Each item uses a Telegraph intent with live miners: `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL`, `CRYPTO_PRICE_USD` and `ASSET_RESERVE_ATTESTATION_GENERAL`. Same rules as the rest of the watchlist: no receipt, no observation; a significant change must be confirmed by a second miner before anyone is alerted.
+
+First run, 2026-12-03 ~14:10 UTC, unattended in OpenClaw on NVIDIA Nemotron:
+
+| Item | Bought value | Miner | Independent check |
+|---|---|---|---|
+| USDC supply, Ethereum | 45,223,303,814 | 6194 (Truvian) | `totalSupply()` read minutes later: 45,223,000,827 (0.0007% apart; USDC is minted and burned continuously) |
+| USDT supply, Ethereum | 80,281,676,137 | 6194 | `totalSupply()`: 80,281,676,136.94, an exact match |
+| USDC peg | 0.9998 | 6192 | within the band, no alert |
+| USDT peg | 0.99849 | 6192 | within the band, no alert |
+| USDC attested reserves | 68,160,000,000 | 6121 (TxLens) | the miner gives no unit. Read as US dollars this is about $68.2B; not confirmed against Circle's own attestation |
+
+These were baselines, so nothing could be "significant" yet. Later scheduled runs compare against them. The run's budget was raised to $0.25 and the MCP server's daily cap to $1.00 of test USDC for the larger watchlist.
+
 ## Install
 
 1. Telegraph MCP wallet and caps: see Vouch's `docs/openclaw.md`. Register the server with `TELEGRAPH_MAX_ASK_USD`, `TELEGRAPH_DAILY_LIMIT_USD` and `TELEGRAPH_MAX_BUDGET_USDC`, and `--exclude "telegraph_deposit,telegraph_withdraw*,telegraph_fund*"`.
