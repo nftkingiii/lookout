@@ -78,7 +78,7 @@ The Wintermute "clear" from run 2 predates the control. The agent should not tre
 | 2026-12-01 00:07 | USTB, BUIDL, ETH gas, Garantex control | USTB 40,158,431.38 (−0.59%, under the 2% alert), BUIDL unchanged, gas 0.0795 gwei. **Garantex control failed** (miner 6255), so the agent sent a high-priority "screening unreliable" alert (ntfy 200) |
 | 2026-12-01 04:07 | USTB, BUIDL, ETH gas, Garantex control | USTB 40,149,868.06, BUIDL unchanged, gas 0.0534 gwei. **Garantex control failed again** (miner 3828), and the alert was sent again |
 
-Across all runs, five different ranked sanctions miners (3828, 78001, 804211, 6255, and 78001 again) have cleared Garantex Europe. It is in OFAC's sdn.csv as entry 36025, GARANTEX EUROPE OU (programs RUSSIA-EO14024, CYBER4). Lookout never reported a counterparty as clear while the control failed. Reported on telegraphprotocol/bounties#208.
+Across all runs, four different ranked sanctions miners (3828, 78001, 804211 and 6255; 78001 twice) have cleared Garantex Europe. It is in OFAC's sdn.csv as entry 36025, GARANTEX EUROPE OU (programs RUSSIA-EO14024, CYBER4). Lookout never reported a counterparty as clear while the control failed. Reported on telegraphprotocol/bounties#208.
 
 One rough edge: in the 00:07 run, the agent recorded an unusable gas answer (miner 4756) as an observation with the value "skip", instead of using the helper's `skip` command. It then bought from the next ranked miner correctly.
 
