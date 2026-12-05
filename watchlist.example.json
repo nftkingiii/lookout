@@ -1,5 +1,5 @@
 {
-  "purpose": "Treasury desk holding tokenized US Treasuries on Ethereum, settling in stablecoins (USDC, USDT) and onboarding OTC counterparties. Watch the holdings, the stablecoins' supply, peg and reserves, the settlement cost, the counterparties and one infrastructure dependency; alert only on material change.",
+  "purpose": "Treasury desk holding tokenized US Treasuries on Ethereum, settling in stablecoins (USDC, USDT) and onboarding OTC counterparties. Watch the holdings, the stablecoins' supply, peg and reserves, the settlement cost, the counterparties and its infrastructure and security dependencies (TLS, DNS, threat intelligence, CVEs); alert only on material change.",
   "runBudgetUsd": 0.25,
   "perItemCapUsd": 0.03,
   "confirmTolerancePct": 1,
@@ -143,6 +143,82 @@
       "everyHours": 24,
       "alert": {
         "changePct": 5
+      }
+    },
+    {
+      "id": "sec-tls-circle",
+      "label": "Security: TLS certificate of api.circle.com (USDC issuer API the desk relies on)",
+      "find": "SSL TLS certificate verification",
+      "params": {
+        "host": "api.circle.com"
+      },
+      "everyHours": 24,
+      "alert": {
+        "whenFalse": true
+      }
+    },
+    {
+      "id": "sec-tls-control",
+      "label": "Control: expired.badssl.com (certificate expired on purpose; must be invalid)",
+      "find": "SSL TLS certificate verification",
+      "params": {
+        "host": "expired.badssl.com"
+      },
+      "everyHours": 24,
+      "alert": {},
+      "expect": "false",
+      "expectWhy": "badssl.com serves an expired certificate on this host by design"
+    },
+    {
+      "id": "sec-dns-superstate",
+      "label": "Security: DNS A record for superstate.co (USTB issuer)",
+      "find": "DNS record lookup",
+      "params": {
+        "name": "superstate.co",
+        "record_type": "A"
+      },
+      "everyHours": 24,
+      "alert": {
+        "whenFalse": true,
+        "anyChange": true
+      }
+    },
+    {
+      "id": "sec-ti-control",
+      "label": "Control: EICAR antivirus test file SHA-256 (flagged by every antivirus engine; must be malicious)",
+      "find": "threat intelligence indicator malicious",
+      "params": {
+        "indicator": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"
+      },
+      "everyHours": 24,
+      "alert": {},
+      "expect": "true",
+      "expectWhy": "the EICAR test file is the industry-standard antivirus test signature"
+    },
+    {
+      "id": "sec-ti-wintermute",
+      "label": "Security: threat-intelligence reputation of wintermute.com (counterparty domain)",
+      "find": "threat intelligence indicator malicious",
+      "params": {
+        "indicator": "wintermute.com"
+      },
+      "everyHours": 24,
+      "alert": {
+        "whenTrue": true,
+        "anyChange": true
+      },
+      "confirmAlways": true
+    },
+    {
+      "id": "cve-openssh",
+      "label": "Infrastructure dependency: CVE-2024-6387 (OpenSSH regreSSHion) CVSS; patch if 7 or above",
+      "find": "CVE CVSS score",
+      "params": {
+        "cve_id": "CVE-2024-6387"
+      },
+      "everyHours": 24,
+      "alert": {
+        "above": 7
       }
     }
   ]

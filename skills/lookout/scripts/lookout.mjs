@@ -51,6 +51,7 @@ function significant(it, prev, value) {
   const r = it.alert ?? {};
   const num = Number(value);
   if (r.whenTrue && String(value).toLowerCase() === "true") return `${it.label}: positive (${value})`;
+  if (r.whenFalse && String(value).toLowerCase() === "false") return `${it.label}: failed (${value})`;
   if (r.above !== undefined && Number.isFinite(num) && num > r.above) return `${it.label}: ${num} is above ${r.above}`;
   if (r.below !== undefined && Number.isFinite(num) && num < r.below) return `${it.label}: ${num} is below ${r.below}`;
   if (prev === undefined || prev === null) return null;

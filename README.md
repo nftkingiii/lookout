@@ -4,7 +4,7 @@ Walkthrough video: https://youtu.be/vvJqDC42BoY
 
 A continuous monitoring agent for a treasury desk. It runs inside OpenClaw on a schedule and decides what is due. It discovers the right Telegraph intents itself, buys the answers from independently ranked miners within a budget, and checks every answer. A significant change must be confirmed by a second miner before anyone is told. It notifies the desk only when something material and confirmed has happened, or when two sources disagree on something that must not be guessed.
 
-Telegraph commercial use case #21: Continuous Autonomous Intelligence (OpenClaw & Hermes).
+Telegraph commercial use case #21: Continuous Autonomous Intelligence (OpenClaw & Hermes). Also #51 (stablecoin treasury watch) and #33 (security desk), below.
 
 ## What it watches (`watchlist.example.json`)
 
@@ -104,6 +104,23 @@ First run, 2026-12-03 ~14:10 UTC, unattended in OpenClaw on NVIDIA Nemotron:
 | USDC attested reserves | 68,160,000,000 | 6121 (TxLens) | the miner gives no unit. Read as US dollars this is about $68.2B; not confirmed against Circle's own attestation |
 
 These were baselines, so nothing could be "significant" yet. Later scheduled runs compare against them. The run's budget was raised to $0.25 and the MCP server's daily cap to $1.00 of test USDC for the larger watchlist.
+
+## Security desk (use case #33), added 2026-12-05
+
+The same desk also depends on outside infrastructure: the issuers' APIs and domains, its counterparties' domains, and the software it runs. Six watchlist items cover that, each through a Telegraph intent, with two controls whose answer is known in advance:
+
+| Item | Intent | Alert when | Independent truth, read 2026-12-05 |
+|---|---|---|---|
+| TLS certificate of api.circle.com | `SSL_VERIFICATION_CERT` | certificate invalid (`whenFalse`, new rule in `lookout.mjs`) | valid: Node TLS handshake, DigiCert, expires 2027-04-22 |
+| **Control:** expired.badssl.com | `SSL_VERIFICATION_CERT` | must come back **false** | invalid: `CERT_HAS_EXPIRED`. The host serves an expired certificate by design |
+| DNS A record for superstate.co | `DNS_RECORD_LOOKUP_GENERAL` | record missing, or any change | resolves: Cloudflare DNS over HTTPS returned 104.26.14.189 and 104.26.15.189, among others |
+| **Control:** EICAR test file SHA-256 | `THREAT_INTELLIGENCE_INDICATOR` | must come back **true** (malicious) | the industry-standard antivirus test signature |
+| Threat reputation of wintermute.com | `THREAT_INTELLIGENCE_INDICATOR` | flagged malicious; always needs a second miner | none expected |
+| CVE-2024-6387 (OpenSSH "regreSSHion") | `CVE_LOOKUP_CVSS` | CVSS 7 or above, meaning patch | 8.1 (NVD and Red Hat). Not in CISA's known-exploited list |
+
+Telegraph's coverage is thin here, and that is itself a finding: `THREAT_INTELLIGENCE_INDICATOR` has 16 miners and only 6 ranked (top score 0.30), and `DNS_RECORD_LOOKUP_GENERAL` has 24 miners and none ranked. The controls show whether a miner says "valid" or "clean" by default.
+
+The first live run is pending. The items are in `watchlist.example.json` and not yet on the running agent.
 
 ## Install
 
