@@ -120,7 +120,22 @@ The same desk also depends on outside infrastructure: the issuers' APIs and doma
 
 Telegraph's coverage is thin here, and that is itself a finding: `THREAT_INTELLIGENCE_INDICATOR` has 16 miners and only 6 ranked (top score 0.30), and `DNS_RECORD_LOOKUP_GENERAL` has 24 miners and none ranked. The controls show whether a miner says "valid" or "clean" by default.
 
-The first live run is pending. The items are in `watchlist.example.json` and not yet on the running agent.
+### First live run, 2026-12-07 22:20 UTC
+
+The same OpenClaw agent on Nemotron 3 Ultra ran these six items on their own, unattended, with a $0.12 run budget. It made 8 paid asks for $0.08 in total. Each line is in `evidence-runs.jsonl` with its Telegraph receipt.
+
+| Item | Answer | Miner | Outcome |
+|---|---|---|---|
+| TLS api.circle.com | valid | NetWire SSL | recorded, no alert |
+| **Control:** expired.badssl.com | invalid | NetWire SSL | **control passed** |
+| DNS superstate.co | record exists | PREFLIGHT | recorded, no alert |
+| **Control:** EICAR SHA-256 | malicious | PREFLIGHT | **control passed** |
+| wintermute.com reputation | DataWire: clean · Nightshift: malicious | 4473, 6243 | **disagreement: alerted for manual review, not reported as clear** |
+| CVE-2024-6387 | 8.1 | PREFLIGHT 6255, confirmed by Nightshift 6227 | **confirmed above 7: patch alert** |
+
+Both controls passed, so this run's TLS and threat-intelligence miners did not answer "valid" or "clean" by default. The wintermute.com split is the case the second miner exists for. One threat feed flagged a well-known market maker's domain and another cleared it. Lookout did not pick a side. It raised the disagreement and kept the counterparty off the clear list. We have no independent evidence that wintermute.com is malicious, so a false positive from Nightshift is the likelier explanation. That is a call for a person to make, not for the agent. The CVE score matches NVD and Red Hat.
+
+Notifications were logged, not delivered, because this test watchlist has no `ntfyTopic` set.
 
 ## Install
 
